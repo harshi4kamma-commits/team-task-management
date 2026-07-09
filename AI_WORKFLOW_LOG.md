@@ -67,3 +67,19 @@ Per-phase engineering log. For each phase: the **objective**, **assumptions/cons
 **What needed refinement (real bug — see Intervention #4 / Phase 5 debug write-up):** The browser network trace showed **two** `POST /auth/refresh` on load. Root cause: React **StrictMode double-invokes** the mount effect, so `restoreSession` fired two concurrent refreshes with the same cookie; because refresh **rotates with reuse-detection**, the second (now-stale) token looked like a replayed/stolen token and could revoke the **entire token family**, intermittently logging the user out on reload. **Adjusted** by exporting the interceptor's single-flight `refreshAccessToken()` and routing the bootstrap refresh through it too, collapsing concurrent refreshes into one network call. Re-verified in the browser: exactly one `/auth/refresh` on reload, session restored. (Cross-tab concurrent refresh remains a known limitation — noted for future work.)
 
 ---
+
+## Phase 4 — Task CRUD (API + UI)
+
+**Objective:** Implement `specs/04-crud-spec.md`: create / list-with-filter / update / delete, all scoped to the authenticated user, with server-side validation and meaningful errors — then wire the dashboard and task form to it.
+
+**Assumptions / constraints handled:**
+- **Ownership = 404, not 403:** another user's task id returns `404 NOT_FOUND` rather than `403`, so the API never confirms that someone else's task exists. Every SQL statement is parameterized by `user_id` (no cross-user query path exists).
+- **Server-side filtering:** the dashboard's status/priority selects hit `GET /api/tasks?status=&priority=`; the list is filtered in SQL (bound params, never interpolated) — the Phase 1 client-side sample filtering was replaced.
+- **Refetch over optimistic update:** after create/update/delete the UI refetches (or removes locally for delete) — simplest correct behaviour at this scale.
+- Reused the Phase 3 axios client so task calls automatically get the auth header + silent refresh.
+
+**What went right:** Backend and frontend both type-check clean. A scripted two-user API test passed on the first run: create, list, `status=todo` filter, **isolation** (Bob sees 0 of Alice's tasks and gets 404 on GET/PUT/DELETE of her task id), validation 400, unauth 401, delete 204. Then verified the UI path in the browser — created a task via the form and saw it persist and render on the dashboard.
+
+**What needed refinement:** Nothing substantive — the spec-first approach meant the enum/validation/ownership rules were settled before coding. Minor: normalized empty form values (blank due date → `null`, blank description → omitted) so the payload matches the zod schema exactly.
+
+---

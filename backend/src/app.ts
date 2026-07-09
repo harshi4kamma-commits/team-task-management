@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import { env } from './config/env.js';
 import { authRouter } from './auth/auth.routes.js';
+import { tasksRouter } from './tasks/tasks.routes.js';
 import { ApiError, errorHandler } from './utils/errors.js';
 
 /** Builds the Express app. Exported separately from the server so tests can
@@ -21,6 +22,7 @@ export function createApp() {
 
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRouter);
+  app.use('/api/tasks', tasksRouter);
 
   // 404 for unknown routes.
   app.use((_req, _res, next) => next(ApiError.notFound('Route not found.')));

@@ -51,6 +51,11 @@ Direction: "Write `specs/03-integration-spec.md` first. Decide and justify where
 
 Verification approach: drove the running app through the Preview browser (register → dashboard, reload → session persists) and **read the network trace** to confirm the refresh behaviour — which is how the double-refresh race below was found.
 
+### Phase 4 — Task CRUD
+Direction: "Write `specs/04-crud-spec.md` first (data model, endpoints, validation). Build task CRUD scoped to the logged-in user — create, list with at least a status filter, update, delete — with server-side validation and meaningful errors. Prove ownership isolation with a two-user test before wiring the UI."
+
+Verification: scripted an Alice/Bob API test asserting Bob cannot read/update/delete Alice's task (expect 404) and sees none of her tasks; then created a task through the real UI.
+
 _(Further phase-specific prompts and correction prompts are appended below as each phase is executed.)_
 
 ---
@@ -90,7 +95,7 @@ Recorded chronologically. Auth security is an expected hot-spot.
 | 1 | UI spec, mockups, frontend scaffold | ~1.5 h |
 | 2 | Auth service (spec + code) | ~2 h |
 | 3 | Wire UI to auth | ~1.5 h |
-| 4 | Task CRUD | _tbd_ |
+| 4 | Task CRUD | ~1.5 h |
 | 5 | Verification (tests + debug session) | _tbd_ |
 
 ---
