@@ -33,3 +33,22 @@ Per-phase engineering log. For each phase: the **objective**, **assumptions/cons
 **What needed refinement:** First build failed with `TS6310: Referenced project 'tsconfig.node.json' may not disable emit`. Cause: I set `"noEmit": true` in the composite `tsconfig.node.json`, but TS composite/referenced projects must be able to emit build-info. **Adjusted** by removing `noEmit` from that referenced config (the app `tsconfig.json` keeps `noEmit` since Vite handles bundling). Logged as an intervention in `AI-PROCESS.md`.
 
 ---
+
+## Phase 2 — Backend authentication service
+
+**Objective:** Build the auth service per `specs/02-auth-spec.md`: register (bcrypt-hashed passwords), login issuing a short-lived JWT access token, a rotating refresh-token flow (rotation + expiry + revocation on logout + reuse detection), and at least one middleware-protected route (`GET /api/auth/me`). SQLite via `better-sqlite3`.
+
+**Assumptions / constraints handled:**
+- **`bcryptjs` over native `bcrypt`** and **`better-sqlite3` (has Node 22 prebuilds)** to keep `npm install` friction-free for the reviewer. Documented in the spec.
+- **Auto-login on register:** `/register` issues tokens (not just creates the user) for smoother UX; recorded in the spec's endpoint table.
+- **Refresh token transport:** raw token only ever leaves the server as an **httpOnly, SameSite=strict** cookie scoped to `/api/auth`; the DB stores only its SHA-256 hash.
+- **Test isolation:** `NODE_ENV=test` uses an in-memory SQLite DB and a default secret so the Phase 5 suite runs with no `.env`.
+- Added the `tasks` table to the boot schema now (forward-compatible) to avoid a migration churn in Phase 4.
+
+**What went right:** Type-check clean under `strict` + `noUnusedLocals`. A scripted end-to-end smoke test (register → 401 without token → 200 `/me` with token → refresh → logout → refresh-after-logout 401, plus wrong-password 401 / duplicate 409 / short-password 400) passed on the first full run.
+
+**What needed refinement:** The smoke test surfaced that a refreshed access token was **byte-identical** to the previous one when issued within the same second (JWT `iat`/`exp` have 1-second resolution and the payload was identical). Not a rotation bug (the refresh *token* rotated correctly), but confusing and undesirable for token identity. **Adjusted** by adding a random `jti` claim so every access token is unique; re-verified `different = True`. Logged as an intervention.
+
+**Security review catches (deliberate, logged in `AI-PROCESS.md`):** refresh tokens hashed at rest (never stored raw); login runs a dummy bcrypt compare for unknown emails so response timing doesn't reveal whether an account exists (anti-enumeration); identical error message for unknown-email vs. wrong-password.
+
+---

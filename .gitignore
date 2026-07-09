@@ -14,11 +14,13 @@ build/
 **/.env
 !**/.env.example
 
-# SQLite databases
+# SQLite databases (incl. WAL/SHM sidecar files)
 *.sqlite
 *.sqlite3
 *.db
-**/data/*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+**/data/
 
 # Logs
 *.log
