@@ -71,17 +71,7 @@ Open <http://localhost:5173>, register a user, and start managing tasks. The fro
 
 ## Time spent
 
-**~8 hours** total, tracked per phase as the work happened (full rationale in [`AI-PROCESS.md`](AI-PROCESS.md#time-log-rough)):
-
-| Phase | ~Time |
-|-------|------:|
-| 0 — Repo scaffolding, process docs, rules | 0.5 h |
-| 1 — UI spec, mockups, frontend scaffold | 1.5 h |
-| 2 — Auth service (spec + code) | 2 h |
-| 3 — Wire UI to auth | 1.5 h |
-| 4 — Task CRUD | 1.5 h |
-| 5 — Verification (tests + debug session) | 1 h |
-| **Total** | **~8 h** |
+The AI agent's session (Phase 0 → Phase 5) took **~37 minutes of real wall-clock time**, measured from actual `git log` commit timestamps — not the ~8h estimate an earlier version of this table guessed at. Full breakdown, methodology, and an important caveat about what this number does and doesn't represent in [`AI-PROCESS.md`](AI-PROCESS.md#time-log).
 
 ## Testing the API directly (MCP server)
 
