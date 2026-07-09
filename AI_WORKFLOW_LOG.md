@@ -83,3 +83,23 @@ Per-phase engineering log. For each phase: the **objective**, **assumptions/cons
 **What needed refinement:** Nothing substantive — the spec-first approach meant the enum/validation/ownership rules were settled before coding. Minor: normalized empty form values (blank due date → `null`, blank description → omitted) so the payload matches the zod schema exactly.
 
 ---
+
+## Phase 5 — Verification (tests + debugging session)
+
+**Objective:** Implement `specs/05-verification-spec.md`: automated tests for the auth flow, and a written record of a real AI-assisted debugging session.
+
+**Assumptions / constraints handled:**
+- **Vitest + supertest** drive the real Express app in-process against an **in-memory** SQLite DB (`NODE_ENV=test` — set automatically by Vitest). No mocks: real hashing, JWT, cookies, and rotation logic run.
+- Tests assert **status codes AND error codes/shape**, and cover the *security properties*, not just happy paths — notably that unknown-email and wrong-password are indistinguishable (anti-enumeration) and that reuse detection revokes the whole token family.
+- Reviewed the AI-generated tests per the brief's instruction; the review checklist is written into the spec (§4).
+
+**What went right:** 13/13 tests pass. The debugging session for the write-up was a genuine one from Phase 3 (the StrictMode double-refresh vs. reuse-detection race), documented end-to-end: symptom → how it was described to the AI → network-trace investigation → root cause → fix → validation.
+
+**What needed refinement:** `.ts` source uses `.js` import specifiers (NodeNext style); confirmed Vitest/Vite resolve these to the `.ts` files, so no separate test tsconfig was needed. Tests use unique emails per case to stay independent within the shared in-memory DB.
+
+---
+
+## Summary
+
+All five assessment phases completed spec-first, each committed separately (readable history). Verified at three levels: **unit/integration tests** (auth), **scripted API tests** (auth smoke + two-user CRUD isolation), and **real-browser** walkthrough (register/login/guarding/CRUD/reload). One genuine security-relevant bug found and fixed via reading the browser network trace.
+

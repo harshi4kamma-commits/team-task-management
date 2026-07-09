@@ -56,7 +56,10 @@ Direction: "Write `specs/04-crud-spec.md` first (data model, endpoints, validati
 
 Verification: scripted an Alice/Bob API test asserting Bob cannot read/update/delete Alice's task (expect 404) and sees none of her tasks; then created a task through the real UI.
 
-_(Further phase-specific prompts and correction prompts are appended below as each phase is executed.)_
+### Phase 5 — Verification
+Direction: "Write `specs/05-verification-spec.md`. Add Vitest+supertest tests for the auth flow that assert error codes and the actual security properties (no enumeration, family revocation on reuse), not just 2xx. Then write up the refresh-race debugging session in full — symptom, how it was described, investigation, root cause, fix, validation."
+
+Test-review prompt (self): "These tests are AI-generated — review them as the grader will. Does each test fail if the security property it claims to check is broken? Rewrite any test that would pass on buggy code."
 
 ---
 
@@ -96,10 +99,26 @@ Recorded chronologically. Auth security is an expected hot-spot.
 | 2 | Auth service (spec + code) | ~2 h |
 | 3 | Wire UI to auth | ~1.5 h |
 | 4 | Task CRUD | ~1.5 h |
-| 5 | Verification (tests + debug session) | _tbd_ |
+| 5 | Verification (tests + debug session) | ~1 h |
+| — | **Total** | **~8 h** |
 
 ---
 
 ## Scope judgment — what was prioritized / cut
 
-Filled in at the end. Guiding principle from the brief: *a smaller, well-built app with a clear AI-workflow trail beats a large app with no process.*
+Guiding principle from the brief: *a smaller, well-built app with a clear AI-workflow trail beats a large app with no process.*
+
+**Prioritized (built and verified):**
+- Correct, reviewable **auth security** — bcrypt, rotating refresh tokens with reuse detection, anti-enumeration, httpOnly cookies. This is where the brief said it would look hardest, so it got the most attention and the automated tests.
+- **Spec-before-code** for every phase and a **commit-per-phase** history.
+- **End-to-end verification** at three levels (unit/integration tests, scripted API tests, real-browser walkthrough).
+- Honest, contemporaneous **process docs** (`AI-PROCESS.md`, `AI_WORKFLOW_LOG.md`) with real interventions — including a genuine bug found via the browser network trace.
+
+**Deliberately cut / deferred (with reasons):**
+- **5-minute screen recording (Loom):** not producible from this environment; a task was seeded in the app to remember it, and this doc + the specs give the walkthrough script. *Owner action before submission.*
+- **Frontend component tests:** the security-critical logic is server-side and is covered; frontend was verified via the real-browser walkthrough. A Vitest+React Testing Library pass would be the next addition.
+- **Cross-tab refresh coordination:** the single-flight fix covers one tab; multi-tab refresh sync (e.g. BroadcastChannel/Web Locks) is noted as future work rather than half-built.
+- **Access-token rotation on `jti` denylist / server-side access-token revocation:** access tokens are short-lived (15m) by design; a denylist was not warranted at this scope.
+- **CI pipeline, Docker, deployment:** out of scope for a local-run take-home (README gets it running in < 10 min).
+
+**Note for the reviewer:** `backend/.env.example` ships a placeholder secret; the app runs locally with it, but generate a real `ACCESS_TOKEN_SECRET` (command is in the file) for anything beyond local evaluation.
