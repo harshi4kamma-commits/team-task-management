@@ -1,0 +1,75 @@
+# Team Task Manager
+
+A small, well-built team task management app built as an AI-assisted development assessment. Users register, log in, and manage tasks (title, description, status, priority, due date). The domain is intentionally simple — the focus is the **process**: how the app was planned, prompted, verified, and corrected while building with an AI development partner.
+
+> **Read [`AI-PROCESS.md`](AI-PROCESS.md)** for the AI workflow narrative (tools, prompts, interventions, time log) and [`AI_WORKFLOW_LOG.md`](AI_WORKFLOW_LOG.md) for the per-phase engineering log.
+
+## Stack choices & rationale
+
+| Layer | Choice | One-line rationale |
+|-------|--------|--------------------|
+| Frontend | **React + TypeScript (Vite)** | Type-safe components, fast dev server, minimal config vs. CRA. |
+| Backend | **Node.js + Express + TypeScript** | Same language across the stack; Express is minimal and explicit, easy to audit AI-generated middleware. |
+| Database | **SQLite (`better-sqlite3`)** | Zero-config, file-based, synchronous API — perfect for a take-home; no external service to run. |
+| Auth | **JWT access + rotating refresh tokens** | Stateless access tokens + server-tracked refresh tokens allow real logout/revocation. |
+| Password hashing | **bcrypt** | Battle-tested, adaptive cost factor; see [`specs/02-auth-spec.md`](specs/02-auth-spec.md) for the why. |
+
+## Repository layout
+
+```
+.
+├── AI-PROCESS.md          # Core deliverable: AI tools, prompts, interventions, time log
+├── AI_WORKFLOW_LOG.md     # Per-phase engineering log (objective / assumptions / refinements)
+├── CLAUDE.md              # Project rules given to the AI agent
+├── specs/                 # Markdown specs written BEFORE each phase's code
+│   ├── 01-ui-spec.md
+│   ├── 02-auth-spec.md
+│   ├── 03-integration-spec.md
+│   ├── 04-crud-spec.md
+│   └── 05-verification-spec.md
+├── design/                # AI-generated UI mockups (HTML)
+├── backend/               # Express + TypeScript + SQLite API
+└── frontend/              # React + TypeScript (Vite) SPA
+```
+
+## Prerequisites
+
+- **Node.js ≥ 18** (developed on v22) and npm ≥ 9
+
+## Run it locally (< 10 minutes)
+
+Open **two terminals**.
+
+### 1. Backend
+
+```bash
+cd backend
+cp .env.example .env      # PowerShell: Copy-Item .env.example .env
+npm install
+npm run dev               # starts API on http://localhost:4000
+```
+
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev               # starts SPA on http://localhost:5173
+```
+
+Open <http://localhost:5173>, register a user, and start managing tasks. The frontend proxies API calls to the backend.
+
+## Tests
+
+```bash
+cd backend
+npm test                  # auth-flow tests (Vitest + supertest)
+```
+
+## Design mockups
+
+Static HTML mockups generated during Phase 1 live in [`design/`](design/). Open the `.html` files directly in a browser.
+
+## Scope notes
+
+See the bottom of [`AI-PROCESS.md`](AI-PROCESS.md) for what was prioritized and any cuts, per the assessment's scope-judgment rule.

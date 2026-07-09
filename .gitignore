@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+build/
+**/dist/
+**/build/
+
+# Environment
+.env
+.env.local
+**/.env
+!**/.env.example
+
+# SQLite databases
+*.sqlite
+*.sqlite3
+*.db
+**/data/*.sqlite
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Test coverage
+coverage/
+**/coverage/
