@@ -46,6 +46,15 @@ Open **two terminals**.
 cd backend
 cp .env.example .env      # PowerShell: Copy-Item .env.example .env
 npm install
+```
+
+Generate a real signing secret and put it in `.env` (`ACCESS_TOKEN_SECRET`) — the shipped placeholder is not safe to run with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+```bash
 npm run dev               # starts API on http://localhost:4000
 ```
 
