@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup — Create / Edit Task</title>
+<style>
+  :root{
+    --primary:#4f46e5;--primary-hover:#4338ca;--bg:#f8fafc;--surface:#fff;
+    --border:#e2e8f0;--text:#0f172a;--muted:#64748b;--danger:#dc2626;--radius:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);
+    color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    width:520px;max-width:100%;padding:28px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+  h1{font-size:20px;margin:0 0 20px}
+  label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+  input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--border);
+    border-radius:var(--radius);font-size:14px;background:#fff;font-family:inherit}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+  textarea{min-height:88px;resize:vertical}
+  .row{display:flex;gap:16px}
+  .row>div{flex:1}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .err{font-size:12px;color:var(--danger);margin-top:4px}
+  .buttons{display:flex;gap:12px;margin-top:28px}
+  .btn{flex:1;padding:11px;border:0;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer}
+  .primary{background:var(--primary);color:#fff}
+  .primary:hover{background:var(--primary-hover)}
+  .secondary{background:#fff;color:var(--text);border:1px solid var(--border)}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Edit task</h1>
+    <label for="title">Title</label>
+    <input id="title" value="Ship auth service" />
+    <label for="desc">Description</label>
+    <textarea id="desc">JWT access + refresh rotation, protected route middleware.</textarea>
+    <div class="row">
+      <div>
+        <label for="status">Status</label>
+        <select id="status"><option>To Do</option><option selected>In Progress</option><option>Done</option></select>
+      </div>
+      <div>
+        <label for="priority">Priority</label>
+        <select id="priority"><option>Low</option><option>Medium</option><option selected>High</option></select>
+      </div>
+    </div>
+    <label for="due">Due date</label>
+    <input id="due" type="date" value="2026-07-08" />
+    <p class="hint">Leave blank if there's no deadline.</p>
+    <div class="buttons">
+      <button class="btn secondary">Cancel</button>
+      <button class="btn primary">Save</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -36,6 +36,11 @@ This is the core deliverable. It documents *how* this project was built with AI 
 
 This set the operating contract: spec-before-code, a maintained workflow log, and full-phase completion. It was captured into `CLAUDE.md` so the rules persist across turns.
 
+### Phase 1 — UI + scaffold
+> "Read the assessment doc and start creating the app … generate the frontend project scaffold from the spec." (paraphrased operating instruction — the standing rule is spec → mockups → scaffold.)
+
+Approach directed to the agent: write `specs/01-ui-spec.md` first (screens, components, flows, tokens), generate HTML mockups matching those exact tokens, then build a strict-mode React+TS Vite scaffold that translates the mockups 1:1.
+
 _(Further phase-specific prompts and correction prompts are appended below as each phase is executed.)_
 
 ---
@@ -44,7 +49,10 @@ _(Further phase-specific prompts and correction prompts are appended below as ea
 
 Recorded chronologically. Auth security is an expected hot-spot.
 
-_(none yet — Phase 0 is scaffolding; entries added from Phase 2 onward as code is generated and reviewed.)_
+**#1 — Phase 1 — Vite `tsconfig.node.json` emit error (build break).**
+- *What was wrong:* The generated composite `tsconfig.node.json` had `"noEmit": true`; `tsc -b` failed with `TS6310: Referenced project may not disable emit`.
+- *How it was caught:* Ran `npm run build` immediately after scaffolding instead of assuming it worked — the type-check failed.
+- *Fix:* Removed `noEmit` from the referenced project (composite projects must emit build-info); the app-level `tsconfig.json` retains `noEmit` since Vite bundles. Rebuild passed.
 
 ---
 
@@ -53,7 +61,7 @@ _(none yet — Phase 0 is scaffolding; entries added from Phase 2 onward as code
 | Phase | Description | Approx. time |
 |-------|-------------|--------------|
 | 0 | Repo scaffolding, process docs, rules | ~0.5 h |
-| 1 | UI spec, mockups, frontend scaffold | _tbd_ |
+| 1 | UI spec, mockups, frontend scaffold | ~1.5 h |
 | 2 | Auth service (spec + code) | _tbd_ |
 | 3 | Wire UI to auth | _tbd_ |
 | 4 | Task CRUD | _tbd_ |

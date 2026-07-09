@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup — Login / Register</title>
+<style>
+  :root{
+    --primary:#4f46e5;--primary-hover:#4338ca;--bg:#f8fafc;--surface:#fff;
+    --border:#e2e8f0;--text:#0f172a;--muted:#64748b;--danger:#dc2626;--radius:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);
+    color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;gap:32px;padding:32px;flex-wrap:wrap}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    width:400px;max-width:100%;padding:32px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 24px}
+  label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+  input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);
+    font-size:14px;background:#fff}
+  input:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+  .btn{width:100%;margin-top:24px;padding:11px;border:0;border-radius:var(--radius);
+    background:var(--primary);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--primary-hover)}
+  .alt{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
+  .alt a{color:var(--primary);text-decoration:none;font-weight:600}
+  .error{background:#fef2f2;border:1px solid #fecaca;color:var(--danger);
+    padding:10px 12px;border-radius:var(--radius);font-size:13px;margin-top:16px}
+  .tag{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+    text-align:center;margin-bottom:24px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag">Mockup · Login</div>
+    <h1>Log in</h1>
+    <p class="sub">Team Task Manager</p>
+    <div class="error">Invalid email or password.</div>
+    <label for="e1">Email</label>
+    <input id="e1" type="email" value="alex@example.com" />
+    <label for="p1">Password</label>
+    <input id="p1" type="password" value="••••••••" />
+    <button class="btn">Log in</button>
+    <p class="alt">Need an account? <a href="#">Register</a></p>
+  </div>
+
+  <div class="card">
+    <div class="tag">Mockup · Register</div>
+    <h1>Create account</h1>
+    <p class="sub">Team Task Manager</p>
+    <label for="e2">Email</label>
+    <input id="e2" type="email" placeholder="you@example.com" />
+    <label for="p2">Password</label>
+    <input id="p2" type="password" placeholder="At least 8 characters" />
+    <label for="p3">Confirm password</label>
+    <input id="p3" type="password" placeholder="Re-enter password" />
+    <button class="btn">Create account</button>
+    <p class="alt">Have an account? <a href="#">Log in</a></p>
+  </div>
+</body>
+</html>
