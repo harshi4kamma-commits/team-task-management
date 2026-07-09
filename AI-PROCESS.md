@@ -21,7 +21,8 @@ This is the core deliverable. It documents *how* this project was built with AI 
 
 ## MCP servers
 
-- None required for the build. The project uses no external services (SQLite is file-based). The GitHub remote is driven via the plain `git` CLI, not an MCP server.
+- **None used to build the app itself.** The project uses no external services (SQLite is file-based), and the GitHub remote was driven via the plain `git` CLI, not an MCP server.
+- **One built as a project deliverable:** [`mcp-server/api-mcp-server.ts`](mcp-server/api-mcp-server.ts) — a custom MCP server exposing `http_get`/`http_post`/`http_put`/`http_delete` tools that call directly into the running Express backend, plus `reset_session`. Built on request for direct manual testing of the API from an MCP client, in place of curl/Postman. It auto-captures and replays the httpOnly refresh-token cookie (a bare HTTP client would otherwise drop `Set-Cookie`, breaking `register → refresh → logout` chaining), and is registered project-wide via [`.mcp.json`](.mcp.json) so Claude Code loads it automatically for this repo. Verified end-to-end with a real JSON-RPC client simulation against the live backend (register, authenticated/unauthenticated `/me`, refresh rotation, task CRUD, session reset) — not just a type-check. Full writeup in the `AI_WORKFLOW_LOG.md` addendum; usage in `mcp-server/README.md`.
 
 ## Plugins / extensions
 
