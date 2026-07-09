@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "api-mcp-server": {
+      "command": "npx",
+      "args": ["tsx", "mcp-server/api-mcp-server.ts"],
+      "env": {
+        "API_BASE_URL": "http://localhost:4000"
+      }
+    }
+  }
+}

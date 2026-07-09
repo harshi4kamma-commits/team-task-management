@@ -1,0 +1,21 @@
+{
+  "name": "team-task-manager-api-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server exposing GET/POST/PUT/DELETE tools that call directly into the Team Task Manager backend, for manual testing from an MCP client.",
+  "scripts": {
+    "start": "tsx api-mcp-server.ts",
+    "dev": "tsx watch api-mcp-server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.2"
+  }
+}

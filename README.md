@@ -29,7 +29,8 @@ A small, well-built team task management app built as an AI-assisted development
 │   └── 05-verification-spec.md
 ├── design/                # AI-generated UI mockups (HTML)
 ├── backend/               # Express + TypeScript + SQLite API
-└── frontend/              # React + TypeScript (Vite) SPA
+├── frontend/              # React + TypeScript (Vite) SPA
+└── mcp-server/            # MCP server for testing the API directly (see below)
 ```
 
 ## Prerequisites
@@ -81,6 +82,10 @@ Open <http://localhost:5173>, register a user, and start managing tasks. The fro
 | 4 — Task CRUD | 1.5 h |
 | 5 — Verification (tests + debug session) | 1 h |
 | **Total** | **~8 h** |
+
+## Testing the API directly (MCP server)
+
+[`mcp-server/`](mcp-server/) exposes `http_get` / `http_post` / `http_put` / `http_delete` tools that call straight into the running backend, plus a `reset_session` tool — useful for exercising endpoints (including the cookie-based refresh flow) from an MCP client without curl/Postman. It's registered project-wide in [`.mcp.json`](.mcp.json) and picked up automatically by Claude Code as long as the backend is running. See [`mcp-server/README.md`](mcp-server/README.md) for details, including a base-URL note (defaults to `5000`; this repo's backend runs on `4000`).
 
 ## Tests
 

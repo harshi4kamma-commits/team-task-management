@@ -103,3 +103,20 @@ Per-phase engineering log. For each phase: the **objective**, **assumptions/cons
 
 All five assessment phases completed spec-first, each committed separately (readable history). Verified at three levels: **unit/integration tests** (auth), **scripted API tests** (auth smoke + two-user CRUD isolation), and **real-browser** walkthrough (register/login/guarding/CRUD/reload). One genuine security-relevant bug found and fixed via reading the browser network trace.
 
+---
+
+## Addendum — API-testing MCP server
+
+Post-assessment dev-tooling request, not one of the five graded phases, so no `specs/06-*.md` was written for it — logged here instead per the project's usual discipline.
+
+**Objective:** Build `mcp-server/api-mcp-server.ts`, an MCP server exposing `http_get`/`http_post`/`http_put`/`http_delete` tools that call directly into the running Express backend, for exercising endpoints from an MCP client instead of curl/Postman.
+
+**Assumptions / constraints handled:**
+- Requested base URL was `http://localhost:5000`; this repo's backend actually defaults to `PORT=4000` (`.env.example`, `env.ts`, the frontend's Vite proxy all agree on 4000). Rather than silently pick one, the tool defaults to the requested `5000` but is overridable via `API_BASE_URL`, logs a stderr warning about the mismatch on boot, and the project's own `.mcp.json` points it at the real `4000` so it works out of the box in this repo.
+- **In-memory cookie jar:** the backend's refresh flow depends on an httpOnly cookie; a bare `fetch()` drops `Set-Cookie` by default, which would silently break `register → refresh → logout` chaining through the tool. Added automatic cookie capture/replay plus a `reset_session` tool to clear it, so the tool actually exercises this app's specific auth design rather than a generic HTTP client.
+- All diagnostics go to `stderr` — stdout is reserved for the MCP JSON-RPC transport (newline-delimited JSON, confirmed by reading the installed SDK's `stdio.js`); a stray `console.log` would corrupt the protocol stream.
+
+**What went right:** Verified with a real MCP client simulation (JSON-RPC `initialize` → `tools/list` → `tools/call`) against the actual running backend, not just a type-check: register (201) → authenticated `/me` (200) → unauthenticated `/me` (401) → cookie-driven `/refresh` with rotation confirmed (new token ≠ old) → task create/update/delete (201/200/204) → `reset_session` → post-reset refresh correctly rejected (401), proving the cookie jar was genuinely driving the auth rather than coincidentally passing.
+
+**What needed refinement:** Had to read the installed SDK's `.d.ts` (`server/mcp.d.ts`) to get the exact `tool(name, description, zodShape, callback)` overload right for the installed version (`@modelcontextprotocol/sdk@1.29.0`) rather than guessing from memory — the SDK's tool-registration API has changed across versions.
+
