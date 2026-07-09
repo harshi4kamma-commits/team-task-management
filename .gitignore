@@ -34,3 +34,10 @@ Thumbs.db
 # Test coverage
 coverage/
 **/coverage/
+
+# TypeScript build artifacts
+*.tsbuildinfo
+**/*.tsbuildinfo
+# Emitted from composite tsconfig type-checking of vite.config.ts
+frontend/vite.config.js
+frontend/vite.config.d.ts
