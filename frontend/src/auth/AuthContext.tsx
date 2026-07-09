@@ -6,13 +6,13 @@ import {
   type ReactNode,
 } from 'react';
 import type { User } from '../types';
+import { authApi } from '../api/auth';
 
 /**
- * AuthContext holds the current user and auth actions.
+ * Holds the current user and auth actions.
  *
- * Phase 1: structural scaffold with in-memory + localStorage user state.
- * Phase 3: login/register/logout are wired to the backend, the access token is
- * kept in memory, and an axios interceptor performs silent refresh on 401.
+ * Access token lives in memory (see api/client.ts). On mount we attempt a silent
+ * refresh from the httpOnly cookie to restore the session across reloads.
  */
 interface AuthContextValue {
   user: User | null;
@@ -28,35 +28,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [initializing, setInitializing] = useState(true);
 
-  // Phase 3 replaces this with a call to refresh the session on load.
+  // Restore session on load via the refresh cookie.
   useEffect(() => {
-    const stored = localStorage.getItem('user');
-    if (stored) {
-      try {
-        setUser(JSON.parse(stored) as User);
-      } catch {
-        localStorage.removeItem('user');
-      }
-    }
-    setInitializing(false);
+    let active = true;
+    authApi
+      .restoreSession()
+      .then((u) => {
+        if (active) setUser(u);
+      })
+      .finally(() => {
+        if (active) setInitializing(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // Placeholder implementations — replaced by real API calls in Phase 3.
-  const login = async (email: string, _password: string) => {
-    const u: User = { id: 0, email };
-    setUser(u);
-    localStorage.setItem('user', JSON.stringify(u));
+  // If a mid-session refresh fails, the client broadcasts this event — drop the user.
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener('auth:session-expired', onExpired);
+    return () => window.removeEventListener('auth:session-expired', onExpired);
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    setUser(await authApi.login(email, password));
   };
 
-  const register = async (email: string, _password: string) => {
-    const u: User = { id: 0, email };
-    setUser(u);
-    localStorage.setItem('user', JSON.stringify(u));
+  const register = async (email: string, password: string) => {
+    setUser(await authApi.register(email, password));
   };
 
   const logout = async () => {
+    await authApi.logout();
     setUser(null);
-    localStorage.removeItem('user');
   };
 
   return (

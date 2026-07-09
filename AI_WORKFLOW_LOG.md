@@ -52,3 +52,18 @@ Per-phase engineering log. For each phase: the **objective**, **assumptions/cons
 **Security review catches (deliberate, logged in `AI-PROCESS.md`):** refresh tokens hashed at rest (never stored raw); login runs a dummy bcrypt compare for unknown emails so response timing doesn't reveal whether an account exists (anti-enumeration); identical error message for unknown-email vs. wrong-password.
 
 ---
+
+## Phase 3 — Wire UI to the auth backend
+
+**Objective:** Implement `specs/03-integration-spec.md`: wire register/login/logout to the API, choose and justify a browser token-storage strategy, add automatic access-token refresh on 401, and guard authenticated routes. Replace the Phase 1 auth stub with real calls.
+
+**Assumptions / constraints handled:**
+- **Token storage:** access token **in memory** (module variable in `api/client.ts` + React state); refresh token in the backend-set **httpOnly, SameSite=strict** cookie. Nothing sensitive in `localStorage` (XSS-safe). Consequence handled: a **silent refresh on load** restores the session across reloads (documented + rejected the `localStorage` alternative in the spec).
+- **Auto-refresh:** axios response interceptor refreshes once on 401 (skipping auth-flow URLs and already-retried requests) and retries the original request; concurrent 401s share one in-flight refresh.
+- Verified the whole flow in a real browser (Preview): unauthenticated → redirect to `/login`; register → dashboard; reload → session restored.
+
+**What went right:** Register/login/guard/redirect all worked first try in the browser; strict build stays clean.
+
+**What needed refinement (real bug — see Intervention #4 / Phase 5 debug write-up):** The browser network trace showed **two** `POST /auth/refresh` on load. Root cause: React **StrictMode double-invokes** the mount effect, so `restoreSession` fired two concurrent refreshes with the same cookie; because refresh **rotates with reuse-detection**, the second (now-stale) token looked like a replayed/stolen token and could revoke the **entire token family**, intermittently logging the user out on reload. **Adjusted** by exporting the interceptor's single-flight `refreshAccessToken()` and routing the bootstrap refresh through it too, collapsing concurrent refreshes into one network call. Re-verified in the browser: exactly one `/auth/refresh` on reload, session restored. (Cross-tab concurrent refresh remains a known limitation — noted for future work.)
+
+---

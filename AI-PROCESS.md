@@ -46,6 +46,11 @@ Planning direction given to the agent (paraphrased standing instruction): "Write
 
 Verification prompt to self (how the code was checked): "Smoke-test the full flow with a script: register, call a protected route with and without the token, refresh, logout, then try to refresh again — assert the status codes match the spec's error table."
 
+### Phase 3 — Integration
+Direction: "Write `specs/03-integration-spec.md` first. Decide and justify where tokens live in the browser, wire login/register/logout, add auto-refresh on 401, and guard the routes. Then verify the whole thing in a real browser, not just by type-checking."
+
+Verification approach: drove the running app through the Preview browser (register → dashboard, reload → session persists) and **read the network trace** to confirm the refresh behaviour — which is how the double-refresh race below was found.
+
 _(Further phase-specific prompts and correction prompts are appended below as each phase is executed.)_
 
 ---
@@ -69,6 +74,12 @@ Recorded chronologically. Auth security is an expected hot-spot.
 - *Pattern B — early-return on unknown email:* `if (!user) return 401` *before* hashing lets an attacker distinguish "no such user" (fast) from "wrong password" (slow bcrypt) via response timing — user enumeration. *Rejected;* on unknown email we still run a bcrypt compare against a dummy hash and return the **same** `INVALID_CREDENTIALS` message. See `auth.service.ts login()`.
 - *How I knew:* these are well-known auth footguns the spec's security checklist (§8) was written to force; each checklist item was verified against the implementation.
 
+**#4 — Phase 3 — Double refresh-on-load races the reuse-detection (found via browser network trace).**
+- *What was wrong:* On page load the SPA fired **two** concurrent `POST /auth/refresh` (React StrictMode double-invokes the mount effect). Refresh tokens rotate with reuse-detection, so the second call presented an already-rotated token → the server treated it as a **replayed/stolen token and revoked the whole family**, intermittently logging the user out on the *next* reload.
+- *How it was caught:* Not by type-checking or the happy-path UI — by reading the Preview **network panel** and noticing `refresh → 401` alongside `refresh → 200` on a simple reload, then reasoning about how that interacts with the Phase 2 reuse-detection.
+- *Fix:* Exported the interceptor's single-flight `refreshAccessToken()` and routed the bootstrap `restoreSession()` through it, so any number of concurrent callers share ONE refresh request. Re-verified in the browser: one `/auth/refresh` on reload, session restored.
+- *Note:* This is written up in full as the required **AI debugging session** in `specs/05-verification-spec.md` / Phase 5.
+
 ---
 
 ## Time log (rough)
@@ -78,7 +89,7 @@ Recorded chronologically. Auth security is an expected hot-spot.
 | 0 | Repo scaffolding, process docs, rules | ~0.5 h |
 | 1 | UI spec, mockups, frontend scaffold | ~1.5 h |
 | 2 | Auth service (spec + code) | ~2 h |
-| 3 | Wire UI to auth | _tbd_ |
+| 3 | Wire UI to auth | ~1.5 h |
 | 4 | Task CRUD | _tbd_ |
 | 5 | Verification (tests + debug session) | _tbd_ |
 
